@@ -1,0 +1,50 @@
+{
+  "name": "3d-sand",
+  "productName": "3D Sand",
+  "version": "1.0.0",
+  "description": "A realistic 3D sand tank to play in: pour, dig, rake, build, flood and blow up real-looking sand.",
+  "author": "Noisewater Labs",
+  "private": true,
+  "main": "electron/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "web": "node tools/serve.mjs",
+    "test": "node test/run.mjs",
+    "vendor": "node tools/vendor.mjs",
+    "dist": "electron-builder --win --publish never"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DrNoisewater/3DSand.git"
+  },
+  "devDependencies": {
+    "@fontsource/hanken-grotesk": "5.3.1",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "build": {
+    "appId": "labs.noisewater.sand3d",
+    "productName": "3D Sand",
+    "copyright": "Noisewater Labs",
+    "files": ["web/**", "electron/**", "build/icon.png", "package.json"],
+    "directories": { "output": "release" },
+    "artifactName": "3DSand-Setup-${version}.${ext}",
+    "electronLanguages": ["en-US"],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "3D Sand",
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [{ "provider": "github", "owner": "DrNoisewater", "repo": "3DSand", "releaseType": "release" }]
+  }
+}

@@ -1,0 +1,107 @@
+# Every change that reaches main becomes a new release by itself, and installed copies pick it up the next time they open.
+# Pull requests get the same tests and a try-out installer (Actions, the run, "try-this-build"), but no release.
+# The version is major.minor from package.json plus the run number, for example 1.0.12.
+name: Check and release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+  pull_request:
+    paths-ignore: ['**.md', 'docs/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'release' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Try every tool, landscape and tank size, and measure the sand
+        run: npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: picture-from-the-tests, path: smoke, if-no-files-found: ignore }
+
+  build:
+    needs: test
+    runs-on: windows-latest
+    timeout-minutes: 40
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Set the version
+        id: v
+        shell: bash
+        run: |
+          v="$(node -p "require('./package.json').version.split('.').slice(0,2).join('.')").${{ github.run_number }}"
+          npm version "$v" --no-git-tag-version --allow-same-version
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Build the installer
+        run: npx electron-builder --win --publish never
+      - name: Install it, open it and pour some sand
+        shell: pwsh
+        run: ./test/windows.ps1 -Setup (Get-ChildItem release/3DSand-Setup-*.exe).FullName -Kind start
+      - uses: actions/upload-artifact@v4
+        with:
+          name: try-this-build
+          path: |
+            release/3DSand-Setup-*.exe
+            release/3DSand-Setup-*.exe.blockmap
+            release/latest.yml
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: picture-from-windows, path: smoke, if-no-files-found: ignore }
+
+  release:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: try-this-build, path: out }
+      - name: Which release came before?
+        id: last
+        shell: bash
+        run: echo "tag=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // ""')" >> "$GITHUB_OUTPUT"
+      - name: Publish the release
+        id: publish
+        shell: bash
+        run: |
+          printf '%s\n' "**To install:** download \`3DSand-Setup-$VERSION.exe\` below and run it. Windows may say it doesn't know the publisher: click **More info**, then **Run anyway**." "" "**Already have 3D Sand?** Just open it. It finds this version by itself." > notes.md
+          gh release create "v$VERSION" out/*.exe out/*.blockmap out/latest.yml --target "$GITHUB_SHA" --title "3D Sand $VERSION" --notes-file notes.md --generate-notes
+      - name: Check that the app finds and downloads it
+        shell: pwsh
+        run: ./test/windows.ps1 -Setup (Get-ChildItem out/3DSand-Setup-*.exe).FullName -Kind update -Want $env:VERSION
+      - name: Check that the previous version updates itself to it
+        if: steps.last.outputs.tag != ''
+        shell: pwsh
+        run: |
+          gh release download "${{ steps.last.outputs.tag }}" --pattern "3DSand-Setup-*.exe" --dir old
+          ./test/windows.ps1 -Setup (Get-ChildItem old/3DSand-Setup-*.exe).FullName -Kind update -Want $env:VERSION -Install
+      - name: Take the release back if updating does not work
+        if: failure() && steps.publish.outcome == 'success'
+        shell: bash
+        run: gh release edit "v$VERSION" --draft=true

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>3D Sand</title>
+<meta name="description" content="A realistic 3D sand tank to play in: pour, dig, rake, build, flood and blow up real-looking sand.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<canvas id="view" aria-label="A glass tank of sand. Press and hold to pour."></canvas>
+<header><h1>3D Sand</h1><div>
+<button id="undo" aria-label="Undo" title="Undo"><svg class="i" viewBox="0 0 24 24"><path d="M9 6 4.500 10.500 9 15"/><path d="M4.500 10.500H15a4.500 4.500 0 0 1 0 9h-3"/></svg></button>
+<button id="slow" aria-label="Slow motion" aria-pressed="false" title="Slow motion"><svg class="i" viewBox="0 0 24 24"><path d="M7 3.500h10M7 20.500h10M8 3.500c0 5 8 6 8 8.500s-8 3.500-8 8.500M16 3.500c0 5-8 6-8 8.500s8 3.500 8 8.500"/></svg></button>
+<button id="quake" aria-label="Shake the tank" title="Shake the tank"><svg class="i" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.500"/><path d="M4 8.500 3 10l1 2-1 2 1 1.500M20 8.500l1 1.500-1 2 1 2-1 1.500"/></svg></button>
+<button id="more" aria-label="Light, landscapes and tank" aria-expanded="false" title="Light, landscapes and tank"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></svg></button>
+</div></header>
+<div id="fresh" role="status" hidden><span id="fresh-line"></span><button id="fresh-go">Restart and update</button></div>
+<div id="hint" role="status">Press and hold on the sand to pour</div>
+<button id="unfull" aria-label="Show the controls"><svg class="i" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+<section id="panel" aria-label="Light, landscapes and tank" hidden>
+<button id="close" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+<div id="sun"><h2><label for="light">Light</label><span id="lname">Morning</span></h2><input id="light" type="range" min="0" max="1" step="0.005" value="0.25"></div>
+<div><h2>Landscape</h2><div id="scene" class="chips" role="radiogroup" aria-label="Landscape"></div></div>
+<div><h2>Tank size</h2><div id="tank" class="chips" role="radiogroup" aria-label="Tank size"></div></div>
+<div id="acts"><button id="full">Hide the controls</button><button id="sound" aria-pressed="true">Sound on</button><button id="center">Reset the view</button><button id="reset">Start over</button><button id="save">Save a picture</button></div>
+<div id="ver" hidden><p id="ver-line" role="status"></p><button id="ver-go"></button></div>
+</section>
+<footer>
+<div id="sands"><div id="name"></div><div id="swr"><div id="sw" role="radiogroup" aria-label="Sand"></div></div></div>
+<input id="word" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Word to press into the sand" value="SAND" hidden>
+<div id="row"><div id="opts" class="chips" role="radiogroup" aria-label="Kind"></div><button id="size"></button></div>
+<div id="tools" role="radiogroup" aria-label="Tool"></div>
+</footer>
+<input id="file" type="file" accept="image/*" hidden aria-label="Photo">
+<div id="fail" hidden><p id="why"></p><button id="again">Reload</button></div>
+<!-- plain scripts that share one scope, so the order matters -->
+<script src="js/shaders-base.js"></script>
+<script src="js/shaders-sand.js"></script>
+<script src="js/shaders-grains.js"></script>
+<script src="js/shaders-look.js"></script>
+<script src="js/shaders-water.js"></script>
+<script src="js/shaders-undo.js"></script>
+<script src="js/gl.js"></script>
+<script src="js/sands.js"></script>
+<script src="js/tank.js"></script>
+<script src="js/light.js"></script>
+<script src="js/grains.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/pictures.js"></script>
+<script src="js/balls.js"></script>
+<script src="js/world.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/updates.js"></script>
+<script src="js/controls.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
