@@ -39,8 +39,10 @@ function mandala() {
   x.arc(0, 0, S * 0.495, 0, 7);
   x.fill();
   for (let R = S * 0.47; R > S * 0.055;) {
-    const w = S * rnd(0.055, 0.1),
-      k = Math.floor(Math.random() * 5),
+    /* the last ring takes exactly the space left around the middle */
+    let w = S * rnd(0.055, 0.1);
+    if (R - w < S * 0.1) w = R - S * 0.05;
+    const k = Math.floor(Math.random() * 5),
       m = n * (R > S * 0.3 ? 2 : 1),
       a = col(),
       b = col();
