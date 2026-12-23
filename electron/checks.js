@@ -83,6 +83,15 @@
         const r = look();
         add('landscape: ' + k, !r.bad && r.sand > 0.03 && (k === 'island' || k === 'river') === r.water > 0, r);
       }
+      /* mandalas are random, so draw plenty: nearly one in three used to fail */
+      let odd = [];
+      for (let i = 0; i < 300; i++)
+        try {
+          mandala();
+        } catch (e) {
+          odd.push(String(e.message));
+        }
+      add('300 mandalas, each different', !odd.length, { failed: odd.length, first: odd[0] });
       setScene('dunes');
       await run(4);
       for (const g of TOOLS)
